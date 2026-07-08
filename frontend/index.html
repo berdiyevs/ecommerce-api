@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bozorcha — Do'kon</title>
+<style>
+  :root {
+    --paper: #F7F5EF;
+    --ink: #1E2328;
+    --ink-soft: #5B6167;
+    --line: #DAD5C7;
+    --mustard: #C9A227;
+    --mustard-dark: #A5821A;
+    --teal: #0F6B5C;
+    --danger: #B5432D;
+    --card: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, "Inter", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3 {
+    font-family: "Iowan Old Style", "Georgia", serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  .mono {
+    font-family: "SF Mono", "Menlo", "Consolas", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  header h1 { font-size: 26px; }
+  header h1 span { color: var(--mustard-dark); }
+
+  .header-right { display: flex; align-items: center; gap: 14px; }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 3px;
+    font-size: 14px;
+    padding: 9px 16px;
+    transition: transform 0.08s ease, opacity 0.15s ease;
+  }
+  button:active { transform: scale(0.97); }
+
+  .btn-primary { background: var(--ink); color: var(--paper); }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-mustard { background: var(--mustard); color: var(--ink); font-weight: 600; }
+  .btn-mustard:hover { background: var(--mustard-dark); }
+  .btn-ghost { background: transparent; color: var(--ink-soft); border: 1px solid var(--line); }
+  .btn-ghost:hover { border-color: var(--ink-soft); }
+  .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+
+  .cart-toggle {
+    position: relative;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 3px;
+    padding: 9px 18px;
+    font-weight: 600;
+  }
+  .cart-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: var(--mustard);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 32px;
+  }
+
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .toolbar h2 { font-size: 22px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+  }
+
+  .product-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+  }
+
+  .price-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    align-self: flex-start;
+    background: var(--paper);
+    border: 1px dashed var(--ink-soft);
+    padding: 4px 10px;
+    border-radius: 2px;
+    font-size: 15px;
+    font-weight: 700;
+    clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 50%);
+    padding-left: 14px;
+  }
+
+  .product-name { font-size: 16px; font-weight: 600; }
+  .product-desc { font-size: 13px; color: var(--ink-soft); min-height: 18px; }
+  .product-stock { font-size: 12px; color: var(--teal); }
+  .product-stock.out { color: var(--danger); }
+
+  .qty-row { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+  .qty-row input {
+    width: 48px;
+    text-align: center;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    font-family: inherit;
+  }
+
+  .auth-box {
+    max-width: 360px;
+    margin: 60px auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 32px;
+  }
+  .auth-box h2 { margin-bottom: 4px; }
+  .auth-box p.sub { color: var(--ink-soft); font-size: 13px; margin: 0 0 20px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; color: var(--ink-soft); margin-bottom: 5px; }
+  .field input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 14px;
+  }
+  .field input:focus { outline: 2px solid var(--mustard); border-color: transparent; }
+  .auth-switch { text-align: center; margin-top: 14px; font-size: 13px; color: var(--ink-soft); }
+  .auth-switch a { color: var(--teal); cursor: pointer; text-decoration: underline; }
+  .error-msg { background: #FBEAE6; color: var(--danger); padding: 10px 12px; border-radius: 3px; font-size: 13px; margin-bottom: 14px; }
+
+  .overlay {
+    position: fixed; inset: 0; background: rgba(30,35,40,0.35);
+    display: none; z-index: 20;
+  }
+  .overlay.open { display: block; }
+
+  .drawer {
+    position: fixed;
+    top: 0; right: -420px;
+    width: 380px; max-width: 90vw;
+    height: 100%;
+    background: var(--card);
+    box-shadow: -4px 0 24px rgba(0,0,0,0.12);
+    z-index: 21;
+    transition: right 0.25s ease;
+    display: flex;
+    flex-direction: column;
+  }
+  .drawer.open { right: 0; }
+  .drawer-header {
+    padding: 20px 24px;
+    border-bottom: 1px dashed var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 16px 24px; }
+  .receipt-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 0; border-bottom: 1px dotted var(--line); font-size: 14px;
+  }
+  .receipt-row .name { font-weight: 600; }
+  .receipt-row .meta { color: var(--ink-soft); font-size: 12px; }
+  .remove-x { color: var(--danger); cursor: pointer; font-size: 13px; background:none; border:none; padding: 4px; }
+  .drawer-footer {
+    padding: 20px 24px;
+    border-top: 1px dashed var(--line);
+  }
+  .total-row {
+    display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; margin-bottom: 14px;
+  }
+  .empty-note { color: var(--ink-soft); font-size: 14px; text-align: center; margin-top: 40px; }
+
+  .order-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+  }
+  .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .status-pill {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 9px; border-radius: 10px; font-weight: 700;
+  }
+  .status-pending { background: #FDF3DC; color: var(--mustard-dark); }
+  .status-paid, .status-shipped { background: #E7F3EF; color: var(--teal); }
+  .status-cancelled { background: #FBEAE6; color: var(--danger); }
+  .order-item-line { font-size: 13px; color: var(--ink-soft); }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 24px; }
+  .tab-btn {
+    background: transparent; border: 1px solid var(--line); color: var(--ink-soft);
+  }
+  .tab-btn.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  footer { text-align: center; padding: 30px; color: var(--ink-soft); font-size: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Bozor<span>cha</span></h1>
+  <div class="header-right" id="headerRight"></div>
+</header>
+
+<main id="app"></main>
+
+<div class="overlay" id="overlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <h3>Savatcha</h3>
+    <button class="btn-ghost" id="closeDrawer">Yopish</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-footer" id="drawerFooter"></div>
+</div>
+
+<footer>Backend intervyu uchun demo — FastAPI + JWT + PostgreSQL/SQLite</footer>
+
+<script>
+// =========================================================
+// SOZLAMA: backend qaysi manzilda ishlayotgan bo'lsa, shuni yozing
+// =========================================================
+const API_BASE = "http://localhost:8001";
+
+// ---------- Holat (state) ----------
+let token = null;
+let currentView = "login"; // login | register | store | orders
+let products = [];
+let cart = {}; // { product_id: quantity }
+let orders = [];
+let authError = "";
+
+// ---------- API yordamchi funksiya ----------
+async function api(path, options = {}) {
+  const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+  if (token) headers["Authorization"] = "Bearer " + token;
+  const res = await fetch(API_BASE + path, { ...options, headers });
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (!res.ok) {
+    const detail = data && data.detail ? data.detail : "Xatolik yuz berdi (" + res.status + ")";
+    throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+  }
+  return data;
+}
+
+// ---------- Auth ----------
+async function handleRegister(email, password, fullName) {
+  authError = "";
+  try {
+    await api("/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ email, password, full_name: fullName || null }),
+    });
+    await handleLogin(email, password);
+  } catch (e) {
+    authError = e.message;
+    render();
+  }
+}
+
+async function handleLogin(email, password) {
+  authError = "";
+  try {
+    const data = await api("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    });
+    token = data.access_token;
+    currentView = "store";
+    await loadProducts();
+    render();
+  } catch (e) {
+    authError = e.message;
+    render();
+  }
+}
+
+function handleLogout() {
+  token = null;
+  cart = {};
+  currentView = "login";
+  render();
+}
+
+// ---------- Data loading ----------
+async function loadProducts() {
+  products = await api("/products/");
+}
+
+async function loadOrders() {
+  orders = await api("/orders/");
+}
+
+// ---------- Cart ----------
+function addToCart(productId, qty) {
+  qty = parseInt(qty) || 1;
+  cart[productId] = (cart[productId] || 0) + qty;
+  render();
+}
+function removeFromCart(productId) {
+  delete cart[productId];
+  render();
+}
+function cartCount() {
+  return Object.values(cart).reduce((a, b) => a + b, 0);
+}
+function cartTotal() {
+  let sum = 0;
+  for (const [pid, qty] of Object.entries(cart)) {
+    const p = products.find(p => p.id == pid);
+    if (p) sum += parseFloat(p.price) * qty;
+  }
+  return sum.toFixed(2);
+}
+
+async function submitOrder() {
+  const items = Object.entries(cart).map(([product_id, quantity]) => ({
+    product_id: parseInt(product_id), quantity,
+  }));
+  if (items.length === 0) return;
+  try {
+    await api("/orders/", { method: "POST", body: JSON.stringify({ items }) });
+    cart = {};
+    await loadProducts();
+    await loadOrders();
+    currentView = "orders";
+    toggleDrawer(false);
+    render();
+  } catch (e) {
+    alert("Buyurtma berishda xatolik: " + e.message);
+  }
+}
+
+// ---------- Drawer ----------
+function toggleDrawer(open) {
+  document.getElementById("drawer").classList.toggle("open", open);
+  document.getElementById("overlay").classList.toggle("open", open);
+}
+
+// ---------- Render ----------
+function render() {
+  renderHeader();
+  renderMain();
+  renderDrawer();
+}
+
+function renderHeader() {
+  const el = document.getElementById("headerRight");
+  if (!token) { el.innerHTML = ""; return; }
+  el.innerHTML = `
+    <button class="tab-btn ${currentView === 'store' ? 'active' : ''}" onclick="setView('store')">Do'kon</button>
+    <button class="tab-btn ${currentView === 'orders' ? 'active' : ''}" onclick="setView('orders')">Buyurtmalarim</button>
+    <button class="cart-toggle" onclick="toggleDrawer(true)">
+      Savat ${cartCount() > 0 ? `<span class="cart-badge">${cartCount()}</span>` : ''}
+    </button>
+    <button class="btn-danger" onclick="handleLogout()">Chiqish</button>
+  `;
+}
+
+async function setView(view) {
+  currentView = view;
+  if (view === "orders") await loadOrders();
+  if (view === "store") await loadProducts();
+  render();
+}
+
+function renderMain() {
+  const el = document.getElementById("app");
+  if (!token) {
+    el.innerHTML = currentView === "register" ? registerHTML() : loginHTML();
+    return;
+  }
+  if (currentView === "orders") {
+    el.innerHTML = ordersHTML();
+  } else {
+    el.innerHTML = storeHTML();
+  }
+}
+
+function loginHTML() {
+  return `
+    <div class="auth-box">
+      <h2>Xush kelibsiz</h2>
+      <p class="sub">Hisobingizga kiring</p>
+      ${authError ? `<div class="error-msg">${authError}</div>` : ""}
+      <div class="field"><label>Email</label><input id="loginEmail" type="email" placeholder="siz@misol.com"></div>
+      <div class="field"><label>Parol</label><input id="loginPassword" type="password" placeholder="••••••••"></div>
+      <button class="btn-mustard" style="width:100%" onclick="onLoginClick()">Kirish</button>
+      <div class="auth-switch">Hisobingiz yo'qmi? <a onclick="currentView='register'; render()">Ro'yxatdan o'tish</a></div>
+    </div>
+  `;
+}
+
+function registerHTML() {
+  return `
+    <div class="auth-box">
+      <h2>Ro'yxatdan o'tish</h2>
+      <p class="sub">Yangi hisob yarating</p>
+      ${authError ? `<div class="error-msg">${authError}</div>` : ""}
+      <div class="field"><label>To'liq ism</label><input id="regName" type="text" placeholder="Ism Familiya"></div>
+      <div class="field"><label>Email</label><input id="regEmail" type="email" placeholder="siz@misol.com"></div>
+      <div class="field"><label>Parol</label><input id="regPassword" type="password" placeholder="kamida 6 belgi"></div>
+      <button class="btn-mustard" style="width:100%" onclick="onRegisterClick()">Ro'yxatdan o'tish</button>
+      <div class="auth-switch">Hisobingiz bormi? <a onclick="currentView='login'; render()">Kirish</a></div>
+    </div>
+  `;
+}
+
+function onLoginClick() {
+  const email = document.getElementById("loginEmail").value;
+  const password = document.getElementById("loginPassword").value;
+  handleLogin(email, password);
+}
+function onRegisterClick() {
+  const email = document.getElementById("regEmail").value;
+  const password = document.getElementById("regPassword").value;
+  const fullName = document.getElementById("regName").value;
+  handleRegister(email, password, fullName);
+}
+
+function storeHTML() {
+  if (products.length === 0) {
+    return `<div class="toolbar"><h2>Mahsulotlar</h2></div><p style="color:var(--ink-soft)">Hozircha mahsulot yo'q. Swagger (${API_BASE}/docs) orqali /products/ bilan qo'shing.</p>`;
+  }
+  return `
+    <div class="toolbar"><h2>Mahsulotlar</h2></div>
+    <div class="grid">
+      ${products.map(p => `
+        <div class="product-card">
+          <span class="price-tag mono">${p.price} so'm</span>
+          <div class="product-name">${escapeHtml(p.name)}</div>
+          <div class="product-desc">${escapeHtml(p.description || '')}</div>
+          <div class="product-stock ${p.stock === 0 ? 'out' : ''}">
+            ${p.stock === 0 ? "Omborda yo'q" : 'Omborda: ' + p.stock + ' dona'}
+          </div>
+          <div class="qty-row">
+            <input type="number" min="1" max="${p.stock}" value="1" id="qty-${p.id}" ${p.stock === 0 ? 'disabled' : ''}>
+            <button class="btn-primary" ${p.stock === 0 ? 'disabled' : ''} onclick="addToCart(${p.id}, document.getElementById('qty-${p.id}').value)">Savatga</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function ordersHTML() {
+  if (orders.length === 0) {
+    return `<div class="toolbar"><h2>Buyurtmalarim</h2></div><p style="color:var(--ink-soft)">Hali buyurtma yo'q.</p>`;
+  }
+  return `
+    <div class="toolbar"><h2>Buyurtmalarim</h2></div>
+    ${orders.slice().reverse().map(o => `
+      <div class="order-card">
+        <div class="order-top">
+          <strong>Buyurtma #${o.id}</strong>
+          <span class="status-pill status-${o.status}">${o.status}</span>
+        </div>
+        ${o.items.map(it => `<div class="order-item-line">${it.quantity} × mahsulot #${it.product_id} — ${it.price_at_purchase} so'm</div>`).join('')}
+        <div style="margin-top:8px; font-weight:700;" class="mono">Jami: ${o.total_price} so'm</div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function renderDrawer() {
+  const body = document.getElementById("drawerBody");
+  const footer = document.getElementById("drawerFooter");
+  const entries = Object.entries(cart);
+
+  if (entries.length === 0) {
+    body.innerHTML = `<p class="empty-note">Savatcha bo'sh</p>`;
+    footer.innerHTML = "";
+    return;
+  }
+
+  body.innerHTML = entries.map(([pid, qty]) => {
+    const p = products.find(p => p.id == pid);
+    if (!p) return '';
+    return `
+      <div class="receipt-row">
+        <div>
+          <div class="name">${escapeHtml(p.name)}</div>
+          <div class="meta">${qty} × ${p.price} so'm</div>
+        </div>
+        <button class="remove-x" onclick="removeFromCart(${pid})">olib tashlash</button>
+      </div>
+    `;
+  }).join('');
+
+  footer.innerHTML = `
+    <div class="total-row"><span>Jami</span><span class="mono">${cartTotal()} so'm</span></div>
+    <button class="btn-mustard" style="width:100%" onclick="submitOrder()">Buyurtma berish</button>
+  `;
+}
+
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+document.getElementById("closeDrawer").onclick = () => toggleDrawer(false);
+document.getElementById("overlay").onclick = () => toggleDrawer(false);
+
+render();
+</script>
+</body>
+</html>
